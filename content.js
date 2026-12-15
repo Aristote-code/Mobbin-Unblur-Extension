@@ -20,8 +20,9 @@
   const observerOptions = {
     subtree: true,
     childList: true,
+    characterData: true,
     attributes: true,
-    attributeFilter: ["src", "srcset", "sizes", "style", "class"]
+    attributeFilter: ["src", "srcset", "sizes", "style", "class", "aria-label", "disabled", "aria-disabled", "hidden", "inert", "data-state"]
   };
   let pending = null;
   const knownOverlays = new WeakSet();
@@ -322,6 +323,8 @@
   }
 
   function updateImage(img) {
+    // Keep the native viewer source intact for clipboard and PNG export.
+    if (img.matches(ScreenClearScreenActions.imageSelector) && img.closest('[role="dialog"]')) return;
     const originalURL = imageURL(img.getAttribute("src"));
     if (!originalURL || originalURL.pathname.includes("/app_logos/")) return;
     const target = rewrittenURL(originalURL);
@@ -346,24 +349,7 @@
     }
   }
 
-  function hideUpgradeBanners() {
-    // The large sticky promotion is an ASIDE, separate from screenshot cards.
-    // Match its heading and CTA so unrelated sidebars stay visible.
-    for (const banner of document.querySelectorAll("aside")) {
-      const hasHeading = [...banner.querySelectorAll("h1,h2,h3,[role='heading']")]
-        .some(heading => /^Access all\s+[\d,.\s]+\s+screens[.!]?$/i.test(
-          heading.textContent.trim()
-        ));
-      if (!hasHeading) continue;
-      const hasCTA = [...banner.querySelectorAll("button,a")]
-        .some(control => /^Get Pro$/i.test(control.textContent.trim()));
-      if (!hasCTA || banner.querySelector('img[alt$=" screen"]')) continue;
-      if (
-        banner.style.getPropertyValue("display") !== "none" ||
-        banner.style.getPropertyPriority("display") !== "important"
-      ) banner.style.setProperty("display", "none", "important");
-    }
-  }
+  const hideUpgradeBanners = globalThis.ScreenClearPromotions.createHider(document);
 
   function scan() {
     if (pending !== null) {
@@ -375,11 +361,15 @@
     observer.disconnect();
     try {
       hideUpgradeBanners();
+      ScreenClearScreenActions.sync();
       // Start visible/nearby images first, not just the first DOM nodes.
       const images = [...document.querySelectorAll(SELECTOR)]
         .map(img => ({ img, priority: viewportPriority(img) }))
         .sort((a, b) => a.priority - b.priority);
-      for (const { img } of images) updateImage(img);
+      const galleryPreviews = ScreenClearGalleryPreview.sync(images.map(({ img }) => img));
+      for (const { img } of images) {
+        if (!galleryPreviews.has(img) && !img.closest(".screenclear-gallery-preview")) updateImage(img);
+      }
       drainResolutionQueue();
       drainDownloads();
     } finally {
@@ -398,6 +388,10 @@
     scan();
     setInterval(scan, INTERVAL_MS);
     window.addEventListener("pageshow", scan);
+    document.addEventListener("load", event => {
+      if (event.target instanceof HTMLImageElement &&
+          event.target.matches(ScreenClearScreenActions.imageSelector)) scheduleScan();
+    }, true);
     // Wake immediately for scrolling, including when React reuses existing nodes.
     document.addEventListener("scroll", scheduleScan, { passive: true, capture: true });
     document.addEventListener("visibilitychange", () => {
