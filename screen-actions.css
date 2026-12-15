@@ -1,0 +1,85 @@
+.screenclear-screen-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.screenclear-screen-actions button {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.screenclear-screen-actions button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.screenclear-screen-actions [role="status"]:not(:empty) {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 12px;
+}
+
+.screenclear-preview-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  cursor: zoom-in;
+  pointer-events: auto;
+}
+
+.screenclear-preview-trigger:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: -2px;
+}
+
+.screenclear-gallery-preview {
+  width: min(600px, 90vw);
+  max-height: 90vh;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid GrayText;
+  border-radius: 16px;
+  background: Canvas;
+  color: CanvasText;
+}
+
+.screenclear-gallery-preview::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.screenclear-gallery-preview > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.screenclear-gallery-preview button {
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.screenclear-gallery-preview img:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: min(55vh, 380px);
+  margin-top: 12px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.screenclear-gallery-preview p {
+  margin-top: 12px;
+}

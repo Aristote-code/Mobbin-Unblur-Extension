@@ -1,6 +1,6 @@
 # ScreenClear for Mobbin
 
-ScreenClear 1.1.2 improves eligible screenshot previews on Mobbin. This replaces the repository's older Mobbin Unblur PRO / Glass Edition implementation.
+ScreenClear 1.1.4 improves eligible screenshot previews on Mobbin. This replaces the repository's older Mobbin Unblur PRO / Glass Edition implementation.
 
 ## Install
 
@@ -27,6 +27,10 @@ The extension runs automatically. Its popup reports whether the current Mobbin t
 - Hides the “Get Pro” controls in Mobbin navigation and promotions.
 - Hides both the legacy “Access all screens” banner and the inline “PRO / Upgrade for full access to … other apps and sites” banner.
 - Restores a hidden element if React later reuses it for a normal action.
+
+Open a screenshot through Mobbin’s viewer to use **Copy PNG** or **Download PNG**. These actions appear when the viewer has loaded the screenshot and exposes an enabled Copy action.
+
+Click a gallery card without a native viewer link to open its Mobbin thumbnail in a preview dialog where available.
 
 The script preserves opaque `enc` parameters during discovery, validates discovered screenshot paths, and avoids rewriting app logos. Full images are requested as WebP at up to 1920px wide. Availability depends on Mobbin's current CDN behavior.
 
